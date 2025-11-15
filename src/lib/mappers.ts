@@ -56,7 +56,7 @@ export function mapRandomUsersToUserBirthdays(
 
 /**
  * Aggregates UserBirthday objects into monthly buckets for charting
- * Groups by month and gender for visualization
+ * Groups by month for visualization
  */
 export function aggregateIntoBuckets(
   userBirthdays: UserBirthday[]
@@ -67,18 +67,14 @@ export function aggregateIntoBuckets(
   for (let i = 0; i < 12; i++) {
     bucketMap.set(i, {
       label: MONTHS[i],
-      total: 0,
-      male: 0,
-      female: 0,
-      other: 0,
+      count: 0,
     });
   }
 
   // Aggregate counts
   for (const birthday of userBirthdays) {
     const bucket = bucketMap.get(birthday.monthIndex)!;
-    bucket.total++;
-    bucket[birthday.gender]++;
+    bucket.count++;
   }
 
   // Convert to array and sort by month
@@ -87,22 +83,3 @@ export function aggregateIntoBuckets(
   );
 }
 
-/**
- * Calculate the size of a JSON payload in bytes
- */
-export function calculatePayloadSize(data: unknown): number {
-  return new Blob([JSON.stringify(data)]).size;
-}
-
-/**
- * Format bytes to human-readable string
- */
-export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 Bytes";
-
-  const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
-}

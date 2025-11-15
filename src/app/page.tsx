@@ -12,7 +12,7 @@ export default function Home() {
             A practical guide to the BFF pattern, payload shaping, and smart data fetching
           </p>
 
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {/* Demo 1 */}
             <Link
               href="/demo/1"
@@ -76,6 +76,29 @@ export default function Home() {
               <p className="text-gray-300 text-sm">
                 Add server prefetching with critical vs optional queries for instant
                 rendering and graceful degradation.
+              </p>
+              <div className="mt-4 text-purple-400 text-sm font-medium">
+                View Demo →
+              </div>
+            </Link>
+
+            {/* Demo 4 */}
+            <Link
+              href="/demo/4"
+              className="group bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6 hover:bg-white/20 transition-all"
+            >
+              <div className="text-cyan-400 text-sm font-semibold mb-2">
+                CLIENT RECOVERY
+              </div>
+              <h2 className="text-2xl font-bold text-white mb-2 group-hover:text-purple-300 transition-colors">
+                Demo 4
+              </h2>
+              <h3 className="text-lg font-semibold text-purple-200 mb-3">
+                Short Prefetch Timeout
+              </h3>
+              <p className="text-gray-300 text-sm">
+                Same as Demo 3 but with a 500ms prefetch timeout, demonstrating
+                client-side recovery when server prefetch times out.
               </p>
               <div className="mt-4 text-purple-400 text-sm font-medium">
                 View Demo →

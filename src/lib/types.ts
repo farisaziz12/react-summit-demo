@@ -77,18 +77,13 @@ export interface UserBirthday {
 // Chart bucket type
 export interface BirthdayDistributionBucket {
   label: string; // Month name
-  total: number;
-  male: number;
-  female: number;
-  other: number;
+  count: number; // Total people in this month
 }
 
 // BFF API response type
 export interface BirthdayApiResponse {
   buckets: BirthdayDistributionBucket[];
   totalUsers: number;
-  payloadSize: number; // External API payload size in bytes
-  serverProcessingTime: number; // Server processing time in milliseconds
 }
 
 // Stats API response (for optional query in demo 3)

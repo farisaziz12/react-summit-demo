@@ -6,7 +6,6 @@ import {
 import {
   mapRandomUsersToUserBirthdays,
   aggregateIntoBuckets,
-  calculatePayloadSize,
 } from "@/lib/mappers";
 
 /**
@@ -14,14 +13,13 @@ import {
  *
  * This endpoint:
  * 1. Calls the external randomuser.me API 5 times in parallel
- * 2. Maps the bloated responses to our minimal domain model
+ * 2. Maps the responses to our minimal domain model
  * 3. Aggregates data into chart-ready buckets
- * 4. Returns a shaped, compressed payload (~99% smaller)
+ * 4. Returns a shaped payload
  *
  * Teaching points:
  * - Server does the heavy lifting
  * - Client receives only what it needs
- * - Massive payload reduction (from ~5MB to ~5KB)
  */
 export async function GET() {
   try {
@@ -46,12 +44,6 @@ export async function GET() {
 
     const responses: RandomUserResponse[] = await Promise.all(promises);
 
-    // Calculate the size of raw external payloads (for comparison)
-    const externalPayloadSize = responses.reduce(
-      (sum, response) => sum + calculatePayloadSize(response),
-      0
-    );
-
     // Map to our minimal domain model
     const userBirthdays = mapRandomUsersToUserBirthdays(responses);
 
@@ -65,13 +57,9 @@ export async function GET() {
     const responseData: BirthdayApiResponse = {
       buckets,
       totalUsers: userBirthdays.length,
-      payloadSize: externalPayloadSize, // External API payload size for comparison
-      serverProcessingTime, // Track server processing time
     };
 
     console.log(`[BFF] Processed ${userBirthdays.length} users in ${serverProcessingTime.toFixed(0)}ms`);
-    console.log(`[BFF] External payload: ${(externalPayloadSize / 1024 / 1024).toFixed(2)}MB`);
-    console.log(`[BFF] Shaped payload: ${(calculatePayloadSize(responseData) / 1024).toFixed(2)}KB`);
 
     return NextResponse.json(responseData);
   } catch (error) {

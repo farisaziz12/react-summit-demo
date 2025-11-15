@@ -45,9 +45,7 @@ export function BirthdayChart({ data, title }: BirthdayChartProps) {
               }}
             />
             <Legend wrapperStyle={{ fontSize: "14px" }} />
-            <Bar dataKey="male" stackId="a" fill="#3b82f6" name="Male" />
-            <Bar dataKey="female" stackId="a" fill="#ec4899" name="Female" />
-            <Bar dataKey="other" stackId="a" fill="#8b5cf6" name="Other" />
+            <Bar dataKey="count" fill="#8b5cf6" name="People" />
           </BarChart>
         </ResponsiveContainer>
       </div>

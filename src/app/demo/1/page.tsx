@@ -75,7 +75,7 @@ export default function Demo1Page() {
     <div className={`min-h-screen ${isDarkTheme ? 'bg-slate-900' : 'bg-gray-100'}`}>
       <DemoHeader
         stage={1}
-        title="Demo 1: Naive Client-Side Fetching"
+        title="Demo 1: Client-Side Fetching"
         description=""
       />
 

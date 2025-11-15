@@ -1,12 +1,17 @@
-"use client";
-
-import { useQuery, HydrationBoundary } from "@tanstack/react-query";
+import { useQuery, QueryClient, DehydratedState } from "@tanstack/react-query";
 import { BirthdayChart } from "@/components/BirthdayChart";
 import { DebugPanel, DebugMetrics } from "@/components/DebugPanel";
 import { BirthdayApiResponse, BirthdayStatsResponse } from "@/lib/types";
+import { DemoHeader } from "@/components/DemoHeader";
 import { useState, useEffect } from "react";
+import { createPrefetch } from "@/lib/prefetch";
+import { GetServerSideProps } from "next";
 
-export function Demo3Client({ dehydratedState }: { dehydratedState: any }) {
+interface Demo3Props {
+  dehydratedState: DehydratedState;
+}
+
+export default function Demo3Page({ dehydratedState }: Demo3Props) {
   const [startTime] = useState(() => performance.now());
   const [metrics, setMetrics] = useState<DebugMetrics>({
     requestCount: 1,
@@ -45,7 +50,13 @@ export function Demo3Client({ dehydratedState }: { dehydratedState: any }) {
   }, [birthdaysQuery.data, startTime, statsQuery.isError]);
 
   return (
-    <HydrationBoundary state={dehydratedState}>
+    <div className="min-h-screen bg-slate-900">
+      <DemoHeader
+        stage={3}
+        title="Demo 3: BFF + TanStack Query with Prefetch"
+        description=""
+      />
+
       <main className="container mx-auto px-4 py-6 sm:py-8">
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6">
           <div className="lg:col-span-2 space-y-4 sm:space-y-6">
@@ -122,6 +133,66 @@ export function Demo3Client({ dehydratedState }: { dehydratedState: any }) {
           </div>
         </div>
       </main>
-    </HydrationBoundary>
+    </div>
   );
 }
+
+export const getServerSideProps: GetServerSideProps = async () => {
+  const queryClient = new QueryClient();
+  const prefetch = createPrefetch(queryClient, 2500);
+
+  const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+  const host = process.env.NEXT_PUBLIC_BASE_URL?.replace(/^https?:\/\//, "") || "localhost:3000";
+  const baseUrl = `${protocol}://${host}`;
+
+  try {
+    // Critical prefetch - will throw error if fails
+    await prefetch.criticalQuery(
+      ["birthdays"],
+      async (): Promise<BirthdayApiResponse> => {
+        const response = await fetch(`${baseUrl}/api/birthdays`, {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch birthdays from BFF");
+        }
+
+        return response.json();
+      }
+    );
+
+    // Optional prefetch - won't throw error if fails
+    await prefetch.optionalQuery(
+      ["birthdays", "stats"],
+      async (): Promise<BirthdayStatsResponse> => {
+        const response = await fetch(`${baseUrl}/api/birthdays/stats`, {
+          cache: "no-store",
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch stats from BFF");
+        }
+
+        return response.json();
+      }
+    );
+
+    const dehydratedState = prefetch.dehydrate();
+
+    return {
+      props: {
+        dehydratedState,
+      },
+    };
+  } catch (error) {
+    console.error("[Demo 3] Critical query failed:", error);
+
+    // Return empty dehydrated state to allow client-side recovery
+    return {
+      props: {
+        dehydratedState: {},
+      },
+    };
+  }
+};

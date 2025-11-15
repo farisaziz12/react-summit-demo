@@ -25,7 +25,7 @@ export default function Home() {
                 Demo 1
               </h2>
               <h3 className="text-lg font-semibold text-purple-200 mb-3">
-                Naive Client Fetching
+                Client Fetching
               </h3>
               <p className="text-gray-300 text-sm">
                 See the problems with bloated payloads, multiple parallel client requests,
